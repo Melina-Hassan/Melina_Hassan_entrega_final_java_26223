@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechLab Super</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1 class="titulo-header">
+                <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+            TechLab Super
+            </h1>
+            <div class="menu-accion">
+                <label for="menu-navegacion">¿Qué necesitás?</label>
+                <select id="menu-navegacion" onchange="cambiarVista()">
+                    <option value="listar-articulos">🛒 Ver Artículos</option>
+                    <option value="agregar-articulo">➕ Agregar Artículo</option>
+                    <option value="listar-categorias">🏷️ Ver Categorías</option>
+                    <option value="agregar-categoria">➕ Agregar Categoría</option>
+                </select>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div id="alerta" class="alerta oculto"></div>
+
+        <!-- VISTA: LISTAR ARTÍCULOS (TARJETAS) -->
+        <section id="vista-listar-articulos">
+            <div class="vista-header">
+                <h2>Artículos</h2>
+                <div class="filtros-barra">
+                    <input type="text" id="buscador-articulos" placeholder="🔍 Buscar por nombre..." oninput="filtrarArticulos()">
+                    <select id="filtro-categoria" onchange="filtrarArticulos()">
+                        <option value="">Todas las categorías</option>
+                    </select>
+                </div>
+            </div>
+            <div id="grid-articulos" class="grid-productos"></div>
+        </section>
+
+        <!-- VISTA: AGREGAR / MODIFICAR ARTÍCULO -->
+        <section id="vista-form-articulo" class="oculto">
+            <div class="card form-card">
+                <h2 id="titulo-form-art">Nuevo Artículo</h2>
+                <form id="form-articulo">
+                    <input type="hidden" id="art-codigo">
+                    
+                    <div class="grid-form">
+                        <div class="campo">
+                            <label for="art-tipo">Tipo de Artículo</label>
+                            <select id="art-tipo" required onchange="actualizarCamposTipo()">
+                                <option value="ALIMENTICIO">Alimenticio</option>
+                                <option value="ELECTRONICO">Electrónico</option>
+                                <option value="LIMPIEZA">Limpieza</option>
+                                <option value="TEXTIL">Textil</option>
+                            </select>
+                        </div>
+
+                        <div class="campo">
+                            <label for="art-categoria">Categoría</label>
+                            <select id="art-categoria" required></select>
+                        </div>
+
+                        <div class="campo">
+                            <label for="art-nombre">Nombre</label>
+                            <input type="text" id="art-nombre" maxlength="50" required placeholder="Ej: Limpiador CIF Antigrasa 450ml">
+                        </div>
+
+                        <div class="campo">
+                            <label for="art-precio">Precio ($)</label>
+                            <input type="number" id="art-precio" step="0.01" min="0" required placeholder="0.00">
+                        </div>
+
+                        <div class="campo">
+                            <label for="art-imagen">Imagen (PNG / JPG)</label>
+                            <input type="file" id="art-imagen" accept="image/png, image/jpeg">
+                        </div>
+
+                        <!-- Campos dinámicos según tipo -->
+                        <div class="campo tipo-campo" id="campo-ALIMENTICIO">
+                            <label for="art-fecha">Fecha de Caducidad</label>
+                            <input type="date" id="art-fecha">
+                        </div>
+
+                        <div class="campo tipo-campo oculto" id="campo-ELECTRONICO">
+                            <label for="art-garantia">Garantía (meses)</label>
+                            <input type="number" id="art-garantia" min="0" placeholder="Ej: 12">
+                        </div>
+
+                        <div class="campo tipo-campo oculto" id="campo-LIMPIEZA">
+                            <label for="art-volumen">Volumen (litros)</label>
+                            <input type="number" id="art-volumen" step="0.01" min="0.01" placeholder="Ej: 0.45">
+                        </div>
+
+                        <div class="campo tipo-campo oculto" id="campo-TEXTIL-talle">
+                            <label for="art-talle">Talle</label>
+                            <select id="art-talle">
+                                <option value="XS">XS - Extra Small</option>
+                                <option value="S">S - Small</option>
+                                <option value="M">M - Medium</option>
+                                <option value="L">L - Large</option>
+                                <option value="XL">XL - Extra Large</option>
+                                <option value="XXL">XXL - Doble Extra Large</option>
+                                <option value="XXXL">XXXL - Triple Extra Large</option>
+                            </select>
+                        </div>
+
+                        <div class="campo tipo-campo oculto" id="campo-TEXTIL-material">
+                            <label for="art-material">Material</label>
+                            <select id="art-material">
+                                <option value="ALGODON">Algodón</option>
+                                <option value="POLIESTER">Poliéster</option>
+                                <option value="LANA">Lana</option>
+                                <option value="JEAN_DENIM">Denim / Jean</option>
+                                <option value="SEDA">Seda</option>
+                                <option value="LINO">Lino</option>
+                                <option value="SINTETICO">Sintético / Mixto</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="acciones-form">
+                        <button type="submit" class="btn-primario">Guardar Artículo</button>
+                        <button type="button" class="btn-secundario" onclick="irAListar('articulos')">Volver al Catálogo</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- VISTA: LISTAR CATEGORÍAS (TARJETAS) -->
+        <section id="vista-listar-categorias" class="oculto">
+            <div class="vista-header">
+                <h2>Categorías</h2>
+            </div>
+            <div id="grid-categorias" class="grid-productos"></div>
+        </section>
+
+        <!-- VISTA: AGREGAR / MODIFICAR CATEGORÍA -->
+        <section id="vista-form-categoria" class="oculto">
+            <div class="card form-card">
+                <h2 id="titulo-form-cat">Nueva Categoría</h2>
+                <form id="form-categoria">
+                    <input type="hidden" id="cat-codigo">
+                    <div class="grid-form">
+                        <div class="campo">
+                            <label for="cat-nombre">Nombre</label>
+                            <input type="text" id="cat-nombre" maxlength="40" required placeholder="Ej: Limpieza">
+                        </div>
+                        <div class="campo">
+                            <label for="cat-descripcion">Descripción</label>
+                            <input type="text" id="cat-descripcion" maxlength="100" required placeholder="Ej: Productos de limpieza para el hogar">
+                        </div>
+                    </div>
+                    <div class="acciones-form">
+                        <button type="submit" class="btn-primario">Guardar Categoría</button>
+                        <button type="button" class="btn-secundario" onclick="irAListar('categorias')">Volver a Categorías</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
